@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-container">
+  <div class="glass-card">
+    <h4>Login</h4>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email(class_="form-control", size=32) }}
+      </div>
+      <div class="form-group">
+        {{ form.password.label }}
+        {{ form.password(class_="form-control", size=32) }}
+      </div>
+      <div class="form-group button-group">
+        {{ form.submit(class_="login-btn") }}
+      </div>
+    </form>
+    <p class="login-link">
+      <a href="{{ url_for('main.register') }}" onclick="smoothPageTransition('{{ url_for('main.register') }}'); return false;">Don't have an account?</a>
+    </p>
+  </div>
+</div>
+
+<script>
+// Check for flash messages and show as popup
+document.addEventListener('DOMContentLoaded', function() {
+    const flashMessages = document.querySelectorAll('.collection-item');
+    flashMessages.forEach(function(message) {
+        if (message.textContent.includes('Invalid credentials')) {
+            // Show popup for invalid credentials
+            showPopup('Login Failed', 'Invalid email or password. Please try again.', 'error');
+            // Remove the flash message from DOM
+            message.closest('.collection').remove();
+        }
+    });
+});
+</script>
+{% endblock %}

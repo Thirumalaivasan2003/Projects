@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Checklists - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='globals.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+            padding: 100px 20px 40px;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .admin-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .admin-header h1 i {
+            width: 40px;
+            height: 40px;
+            color: #4a00e0;
+        }
+        
+        .admin-header p {
+            color: #c9d1d9;
+            font-size: 1.1rem;
+        }
+        
+        .checklists-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .checklist-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(74, 0, 224, 0.2);
+        }
+        
+        .checklist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .checklist-header h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        
+        .checklist-id {
+            color: #4a00e0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .checklist-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c9d1d9;
+            font-size: 0.9rem;
+        }
+        
+        .info-item i {
+            width: 16px;
+            height: 16px;
+            color: #4a00e0;
+        }
+        
+        .checklist-content {
+            margin-bottom: 20px;
+        }
+        
+        .checklist-content p {
+            color: #c9d1d9;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        .checklist-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-small:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .btn-small.danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+        
+        .btn-small.danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-small i {
+            width: 14px;
+            height: 14px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #c9d1d9;
+        }
+        
+        .empty-state i {
+            width: 80px;
+            height: 80px;
+            color: #4a00e0;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .checklists-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1><i data-lucide="list-checks"></i> All Checklists</h1>
+                <p>View and manage all checklists in the system</p>
+            </div>
+
+            <div class="checklists-grid">
+                {% for checklist in checklists %}
+                <div class="checklist-card">
+                    <div class="checklist-header">
+                        <h3>{{ checklist.title or 'Untitled Checklist' }}</h3>
+                        <span class="checklist-id">#{{ checklist.id }}</span>
+                    </div>
+                    
+                    <div class="checklist-info">
+                        <div class="info-item">
+                            <i data-lucide="user"></i>
+                            <span>{{ checklist.user.username or checklist.user.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <i data-lucide="calendar"></i>
+                            <span>
+                                {% if checklist.created_at %}
+                                    {{ checklist.created_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    Unknown
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-content">
+                        <p>{{ checklist.content[:200] }}{% if checklist.content|length > 200 %}...{% endif %}</p>
+                    </div>
+                    
+                    <div class="checklist-actions">
+                        <a href="{{ url_for('admin.admin_checklist_detail', checklist_id=checklist.id) }}" class="btn-small">
+                            <i data-lucide="eye"></i> View
+                        </a>
+                        <button class="btn-small danger" onclick="deleteChecklist({{ checklist.id }})">
+                            <i data-lucide="trash-2"></i> Delete
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if not checklists %}
+            <div class="empty-state">
+                <i data-lucide="list-checks"></i>
+                <h3>No Checklists Found</h3>
+                <p>There are no checklists in the system yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function deleteChecklist(checklistId) {
+            if (confirm('Are you sure you want to delete this checklist? This action cannot be undone.')) {
+                fetch(`/admin/checklists/${checklistId}/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the card from the DOM
+                        const card = document.querySelector(`[onclick="deleteChecklist(${checklistId})"]`).closest('.checklist-card');
+                        card.remove();
+                        showPopup('Success', 'Checklist deleted successfully!', 'success');
+                    } else {
+                        showPopup('Error', data.error || 'Failed to delete checklist', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showPopup('Error', 'Failed to delete checklist', 'error');
+                });
+            }
+        }
+
+        // Initialize Lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

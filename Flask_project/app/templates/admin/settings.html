@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='globals.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+            padding: 100px 20px 40px;
+        }
+        
+        .admin-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .admin-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .admin-header h1 i {
+            width: 40px;
+            height: 40px;
+            color: #4a00e0;
+        }
+        
+        .admin-header p {
+            color: #c9d1d9;
+            font-size: 1.1rem;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4a00e0, #8e2de2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 0, 224, 0.3);
+        }
+        
+        .settings-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            width: 24px;
+            height: 24px;
+            color: #4a00e0;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-label {
+            color: white;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .setting-description {
+            color: #c9d1d9;
+            font-size: 0.9rem;
+        }
+        
+        .setting-value {
+            color: #4a00e0;
+            font-weight: 500;
+        }
+        
+        .coming-soon {
+            text-align: center;
+            padding: 60px 20px;
+            color: #c9d1d9;
+        }
+        
+        .coming-soon i {
+            width: 80px;
+            height: 80px;
+            color: #4a00e0;
+            margin-bottom: 20px;
+        }
+        
+        .coming-soon h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .coming-soon p {
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-container">
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="back-button">
+                <i data-lucide="arrow-left"></i> Back to Dashboard
+            </a>
+            
+            <div class="admin-header">
+                <h1><i data-lucide="settings"></i> Admin Settings</h1>
+                <p>Manage system settings and configurations</p>
+            </div>
+            
+            <div class="settings-section">
+                <h2 class="section-title">
+                    <i data-lucide="shield"></i> System Information
+                </h2>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">Application Version</div>
+                        <div class="setting-description">Current version of the application</div>
+                    </div>
+                    <div class="setting-value">v1.0.0</div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">Database Type</div>
+                        <div class="setting-description">Type of database being used</div>
+                    </div>
+                    <div class="setting-value">SQLite</div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">Environment</div>
+                        <div class="setting-description">Current application environment</div>
+                    </div>
+                    <div class="setting-value">Development</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h2 class="section-title">
+                    <i data-lucide="users"></i> User Management
+                </h2>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">User Registration</div>
+                        <div class="setting-description">Allow new user registrations</div>
+                    </div>
+                    <div class="setting-value">Enabled</div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">Email Verification</div>
+                        <div class="setting-description">Require email verification for new users</div>
+                    </div>
+                    <div class="setting-value">Disabled</div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-label">Password Policy</div>
+                        <div class="setting-description">Minimum password requirements</div>
+                    </div>
+                    <div class="setting-value">8 characters</div>
+                </div>
+            </div>
+            
+            <div class="coming-soon">
+                <i data-lucide="settings"></i>
+                <h3>More Settings Coming Soon</h3>
+                <p>Advanced configuration options will be available in future updates.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

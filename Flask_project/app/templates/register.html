@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="register-container">
+  <div class="glass-card">
+    <h4 class="highlight">Register</h4>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.email.label }} 
+        {{ form.email(size=32, class_="form-control") }}
+      </div>
+      <div class="form-group">
+        {{ form.password.label }} 
+        {{ form.password(size=32, class_="form-control") }}
+      </div>
+      <div class="form-group button-group">
+        {{ form.submit(class_="register-btn") }}
+      </div>
+    </form>
+    <p class="login-link">
+      <a href="{{ url_for('main.login') }}" onclick="smoothPageTransition('{{ url_for('main.login') }}'); return false;">Already have an account?</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+  padding: 1rem;
+}
+
+.glass-card {
+    justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 2rem;
+  width: 350px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.glass-card h4 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+.form-group.button-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.form-control {
+    margin-top: 5px;
+  width: 100%;
+  padding: 0.6rem;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.form-control::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.form-group .register-btn {
+    width: auto;
+    height: auto;
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  font-size: 0.8rem;
+  border: 2px solid white;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.1); /* Glassmorphism */
+  backdrop-filter: blur(8px);
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.form-group .register-btn:hover {
+  border: 2px solid transparent !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  background-clip: padding-box !important;
+  position: relative !important;
+}
+
+.form-group .register-btn:hover::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 50px !important;
+  padding: 2px !important; /* Matches original border */
+  background: linear-gradient(90deg, #ff7eb3, #6a5af9) !important;
+  background-size: 300% 300% !important;
+  animation: gradient-border 3s ease infinite !important;
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask-composite: exclude !important;
+}
+
+.form-group .register-btn:hover {
+  color: transparent !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  background-image: linear-gradient(90deg, #ff7eb3, #6a5af9) !important;
+  animation: gradient-border 3s ease infinite !important;
+}
+.login-link {
+  text-align: center;
+  margin-top:0px;/* some breathing space from form */
+  font-size: 0.8rem;
+}
+
+.login-link a {
+  color: #fff; /* or your theme color */
+  text-decoration: none;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+
+
+@keyframes gradient-border {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+  padding: 1rem;
+}
+
+.login-btn {
+  width: auto;
+  height: auto;
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  font-size: 0.8rem;
+  border: 2px solid white;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.login-btn:hover {
+  border: 2px solid transparent !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  background-clip: padding-box !important;
+  position: relative !important;
+}
+
+.login-btn:hover::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 50px !important;
+  padding: 2px !important;
+  background: linear-gradient(90deg, #ff7eb3, #6a5af9) !important;
+  background-size: 300% 300% !important;
+  animation: gradient-border 3s ease infinite !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask-composite: exclude !important;
+}
+
+.login-btn:hover {
+  color: transparent !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  background-image: linear-gradient(90deg, #ff7eb3, #6a5af9) !important;
+  animation: gradient-border 3s ease infinite !important;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 0;
+  font-size: 0.8rem;
+}
+
+.login-link a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}

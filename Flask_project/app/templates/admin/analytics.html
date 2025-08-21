@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='globals.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+            padding: 100px 20px 40px;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .admin-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .admin-header h1 i {
+            width: 40px;
+            height: 40px;
+            color: #4a00e0;
+        }
+        
+        .admin-header p {
+            color: #c9d1d9;
+            font-size: 1.1rem;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .analytics-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(74, 0, 224, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: #4a00e0;
+        }
+        
+        .analytics-icon i {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .analytics-number {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .analytics-label {
+            color: #c9d1d9;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .analytics-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .charts-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .charts-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .charts-header h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .charts-header p {
+            color: #c9d1d9;
+            font-size: 1rem;
+        }
+        
+        .chart-placeholder {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #c9d1d9;
+        }
+        
+        .chart-placeholder i {
+            width: 60px;
+            height: 60px;
+            color: #4a00e0;
+            margin-bottom: 20px;
+        }
+        
+        .chart-placeholder h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .chart-placeholder p {
+            font-size: 1rem;
+        }
+        
+        .recent-activity {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .activity-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .activity-header h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .activity-header p {
+            color: #c9d1d9;
+            font-size: 1rem;
+        }
+        
+        .activity-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(74, 0, 224, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4a00e0;
+        }
+        
+        .activity-icon i {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-text {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .activity-time {
+            color: #c9d1d9;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1><i data-lucide="bar-chart-3"></i> Analytics</h1>
+                <p>View detailed analytics and system performance</p>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <div class="analytics-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="analytics-number">{{ total_users }}</div>
+                    <div class="analytics-label">Total Users</div>
+                    <div class="analytics-description">
+                        Total number of registered users in the system
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <div class="analytics-icon">
+                        <i data-lucide="user-check"></i>
+                    </div>
+                    <div class="analytics-number">{{ active_users }}</div>
+                    <div class="analytics-label">Active Users</div>
+                    <div class="analytics-description">
+                        Number of users with active accounts
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <div class="analytics-icon">
+                        <i data-lucide="list-checks"></i>
+                    </div>
+                    <div class="analytics-number">{{ total_checklists }}</div>
+                    <div class="analytics-label">Total Checklists</div>
+                    <div class="analytics-description">
+                        Total number of checklists created by users
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <div class="analytics-icon">
+                        <i data-lucide="shield"></i>
+                    </div>
+                    <div class="analytics-number">{{ admin_users }}</div>
+                    <div class="analytics-label">Admin Users</div>
+                    <div class="analytics-description">
+                        Number of users with admin privileges
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-section">
+                <div class="charts-header">
+                    <h2>Usage Charts</h2>
+                    <p>Visual representation of system usage and trends</p>
+                </div>
+                
+                <div class="chart-placeholder">
+                    <i data-lucide="bar-chart-3"></i>
+                    <h3>Charts Coming Soon</h3>
+                    <p>Interactive charts and graphs will be available in future updates.</p>
+                </div>
+            </div>
+            
+            <div class="recent-activity">
+                <div class="activity-header">
+                    <h2>Recent Activity</h2>
+                    <p>Latest user registrations and checklist creations</p>
+                </div>
+                
+                <ul class="activity-list">
+                    {% for activity in recent_activities %}
+                    <li class="activity-item">
+                        <div class="activity-icon">
+                            <i data-lucide="{{ activity.icon }}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-text">{{ activity.text }}</div>
+                            <div class="activity-time">{{ activity.time }}</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                    
+                    {% if not recent_activities %}
+                    <li class="activity-item">
+                        <div class="activity-icon">
+                            <i data-lucide="info"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-text">No recent activity</div>
+                            <div class="activity-time">System is quiet</div>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

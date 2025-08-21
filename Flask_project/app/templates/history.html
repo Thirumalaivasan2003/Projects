@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="checklist-page">
+    <!-- Main Content -->
+    <div class="checklist-container">
+        <!-- Header Section -->
+        <div class="checklist-header">
+            <div class="header-content">
+                <h1 class="checklist-title">
+                    <i data-lucide="history" class="title-icon"></i>
+                    Saved Checklists
+                </h1>
+                <p class="checklist-subtitle">Access your previously saved checklists</p>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('main.dashboard') }}" class="btn-primary" onclick="smoothPageTransition('{{ url_for('main.dashboard') }}'); return false;">
+                    <i data-lucide="plus" class="btn-icon"></i>
+                    Create New
+                </a>
+            </div>
+        </div>
+
+        <!-- Checklists List -->
+        <div class="checklist-content">
+            {% if checklists %}
+                <div class="checklist-card">
+                    {% for checklist in checklists %}
+                        <div class="checklist-item-history">
+                            <div class="item-content">
+                                <div class="item-text">
+                                    <h3>{{ checklist.title }}</h3>
+                                    <p class="checklist-date">
+                                        {% set time_diff = (now - checklist.created_at).total_seconds() %}
+                                        {% if time_diff < 60 %}
+                                            Just now
+                                        {% elif time_diff < 3600 %}
+                                            {{ (time_diff / 60) | round(0, 'floor') | int }} minutes ago
+                                        {% elif time_diff < 86400 %}
+                                            {% if (time_diff / 3600) | round(0, 'floor') | int == 1 %}
+                                                1 hour ago
+                                            {% else %}
+                                                {{ (time_diff / 3600) | round(0, 'floor') | int }} hours ago
+                                            {% endif %}
+                                        {% elif time_diff < 172800 %}
+                                            {% if checklist.created_at %}
+  Yesterday at {{ checklist.created_at.strftime('%I:%M %p') }}
+{% else %}
+  Unknown time
+{% endif %}
+                                        {% else %}
+                                            {% if checklist.created_at %}
+  {{ checklist.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+{% else %}
+  Unknown date
+{% endif %}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn-secondary" onclick="viewChecklist({{ checklist.id }})">
+                                    <i data-lucide="eye" class="btn-icon"></i>
+                                    View
+                                </button>
+                                <button class="btn-secondary" onclick="downloadPDF({{ checklist.id }})">
+                                    <i data-lucide="download" class="btn-icon"></i>
+                                    PDF
+                                </button>
+                                <button class="btn-secondary delete-btn" onclick="deleteChecklist({{ checklist.id }})">
+                                    <i data-lucide="trash-2" class="btn-icon"></i>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i data-lucide="file-text" class="empty-icon"></i>
+                    <h3>No saved checklists yet</h3>
+                    <p>Create and save your first checklist to see it here!</p>
+                    <a href="{{ url_for('main.dashboard') }}" class="btn-primary" onclick="smoothPageTransition('{{ url_for('main.dashboard') }}'); return false;">
+                        <i data-lucide="plus" class="btn-icon"></i>
+                        Create Your First Checklist
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Lucide icons
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+});
+
+// View checklist function
+function viewChecklist(checklistId) {
+    smoothPageTransition(`/view_checklist/${checklistId}`);
+}
+
+// Download PDF function
+function downloadPDF(checklistId) {
+    // For file downloads, we need to use fetch to get the blob and trigger download
+    const downloadUrl = `/download_checklist_pdf/${checklistId}`;
+    
+    fetch(downloadUrl)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.blob();
+      })
+      .then(blob => {
+        // Create a blob URL and trigger download
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `checklist_${checklistId}.pdf`;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(error => {
+        console.error('Download failed:', error);
+        alert('Failed to download PDF. Please try again.');
+      });
+}
+
+// Delete checklist function
+function deleteChecklist(checklistId) {
+    if (confirm('Are you sure you want to delete this checklist? This action cannot be undone.')) {
+        fetch(`/delete_checklist/${checklistId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting checklist: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Delete request failed:', error);
+            alert('Failed to delete checklist. Please try again.');
+        });
+    }
+}
+</script>
+
+{% endblock %}

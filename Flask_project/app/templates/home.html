@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+
+<!-- Admin Button in Top Right -->
+<div class="admin-button-container">
+  <a href="{{ url_for('admin.admin_login') }}" class="admin-btn">Admin</a>
+</div>
+
+<div class="home-container">
+  <h1>
+    Best AI Tool for Creating <span class="highlight">Checklists</span>
+  </h1>
+  <div class="typing-container">
+    <p id="typing-text">Create fast, smart, and personalized checklists in just one minute.</p>
+    <span class="typing-cursor">|</span>
+  </div>
+  <a href="{{ url_for('main.register') }}" class="cta-btn" onclick="smoothPageTransition('{{ url_for('main.register') }}'); return false;">Get Started</a>
+</div>
+
+<!-- Logout Success Popup -->
+<div id="logout-popup" class="logout-popup" style="display: none;">
+  <div class="logout-popup-content">
+    <div class="logout-popup-icon">
+      <i data-lucide="check-circle"></i>
+    </div>
+    <h3>Logged Out Successfully!</h3>
+    <p>You have been logged out of the admin portal.</p>
+    <button onclick="closeLogoutPopup()" class="logout-popup-btn">OK</button>
+  </div>
+</div>
+
+<style>
+.logout-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(5px);
+}
+
+.logout-popup-content {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  animation: popupFadeIn 0.3s ease;
+}
+
+.logout-popup-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(34, 197, 94, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  color: #22c55e;
+}
+
+.logout-popup-icon i {
+  width: 30px;
+  height: 30px;
+}
+
+.logout-popup-content h3 {
+  color: white;
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.logout-popup-content p {
+  color: #c9d1d9;
+  font-size: 1rem;
+  margin-bottom: 25px;
+}
+
+.logout-popup-btn {
+  background: linear-gradient(135deg, #4a00e0, #8e2de2);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.logout-popup-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(74, 0, 224, 0.3);
+}
+
+@keyframes popupFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+</style>
+
+<script>
+// Typing Animation
+class TypingAnimation {
+    constructor(elementId, texts, typingSpeed = 100, deletingSpeed = 50, pauseTime = 2000) {
+        this.element = document.getElementById(elementId);
+        this.texts = texts;
+        this.typingSpeed = typingSpeed;
+        this.deletingSpeed = deletingSpeed;
+        this.pauseTime = pauseTime;
+        this.currentTextIndex = 0;
+        this.currentCharIndex = 0;
+        this.isDeleting = false;
+        this.isPaused = false;
+    }
+
+    type() {
+        const currentText = this.texts[this.currentTextIndex];
+        
+        if (this.isDeleting) {
+            // Deleting text
+            this.element.textContent = currentText.substring(0, this.currentCharIndex - 1);
+            this.currentCharIndex--;
+            
+            if (this.currentCharIndex === 0) {
+                this.isDeleting = false;
+                this.currentTextIndex = (this.currentTextIndex + 1) % this.texts.length;
+                setTimeout(() => this.type(), this.pauseTime);
+                return;
+            }
+            
+            setTimeout(() => this.type(), this.deletingSpeed);
+        } else {
+            // Typing text
+            this.element.textContent = currentText.substring(0, this.currentCharIndex + 1);
+            this.currentCharIndex++;
+            
+            if (this.currentCharIndex === currentText.length) {
+                this.isDeleting = true;
+                setTimeout(() => this.type(), this.pauseTime);
+                return;
+            }
+            
+            setTimeout(() => this.type(), this.typingSpeed);
+        }
+    }
+
+    start() {
+        this.type();
+    }
+}
+
+// Logout popup functions
+function showLogoutPopup() {
+    const popup = document.getElementById('logout-popup');
+    popup.style.display = 'flex';
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        closeLogoutPopup();
+    }, 3000);
+}
+
+function closeLogoutPopup() {
+    const popup = document.getElementById('logout-popup');
+    popup.style.display = 'none';
+    
+    // Remove the URL parameter
+    const url = new URL(window.location);
+    url.searchParams.delete('logout_success');
+    window.history.replaceState({}, '', url);
+}
+
+// Initialize typing animation and check for logout success when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Check for logout success parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('logout_success') === 'true') {
+        showLogoutPopup();
+    }
+    
+    // Initialize Lucide icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+    
+    const typingTexts = [
+        "Create fast, smart, and personalized checklists in just one minute.",
+        "AI-powered suggestions for any task or project...",
+        "Organize your life with intelligent checklists...",
+        "From simple tasks to complex workflows...",
+        "Your personal productivity companion..."
+    ];
+    
+    const typingAnimation = new TypingAnimation(
+        'typing-text',
+        typingTexts,
+        80,  // typing speed
+        40,  // deleting speed
+        2000 // pause time
+    );
+    
+    typingAnimation.start();
+});
+</script>
+
+{% endblock %}

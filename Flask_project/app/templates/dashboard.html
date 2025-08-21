@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-page">
+    <div class="form-container">
+  <form id="checklist-form" method="POST" class="checklist-form">
+    <h1>AI Powered Checklist</h1>
+    <div class="input-group">
+        <i data-lucide="square-terminal" class="input-icon"></i>
+        <input type="text" id="prompt" name="prompt" required placeholder="e.g. Start a YouTube Channel">
+    </div>
+
+    <button type="submit" class="generate-btn" id="generate-btn">
+    <i data-lucide="sparkles" class="icon"></i> Generate
+    </button>
+
+  </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('checklist-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading screen with custom message for checklist generation
+    const loadingScreen = document.getElementById("loading-screen");
+    if (loadingScreen) {
+        const title = loadingScreen.querySelector('h3');
+        const description = loadingScreen.querySelector('p');
+        if (title) title.textContent = 'Generating your checklist...';
+        if (description) description.textContent = 'Please wait while AI creates your personalized checklist';
+        showLoader();
+    }
+    
+    // Disable the submit button to prevent multiple submissions
+    const submitBtn = document.getElementById('generate-btn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i data-lucide="loader-2" class="icon"></i> Generating...';
+
+    // Submit the form via AJAX
+    const formData = new FormData(this);
+    
+    fetch('{{ url_for("main.dashboard") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(html => {
+        // Hide the loading screen
+        hideLoader();
+        
+        // Replace the entire page content with the checklist
+        document.documentElement.innerHTML = html;
+        
+        // Reinitialize any necessary scripts
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        
+        // Re-execute JavaScript functions from the checklist template
+        const scriptTags = document.querySelectorAll('script');
+        scriptTags.forEach(script => {
+            if (script.textContent) {
+                try {
+                    // Create a new function from the script content to ensure proper scope
+                    const scriptFunction = new Function(script.textContent);
+                    scriptFunction();
+                } catch (e) {
+                    console.log('Script execution error:', e);
+                }
+            }
+        });
+        
+        // Ensure saveChecklist function is available globally
+        if (typeof saveChecklist === 'undefined') {
+            console.log('saveChecklist function not found, redefining...');
+            // Redefine the saveChecklist function if it's not available
+            window.saveChecklist = function() {
+                console.log('Save checklist function called (redefined)');
+                
+                const title = document.querySelector('.checklist-title').textContent.trim();
+                const items = [];
+                const checkboxes = document.querySelectorAll('.custom-checkbox');
+                
+                console.log('Title:', title);
+                console.log('Number of checkboxes:', checkboxes.length);
+                
+                checkboxes.forEach((checkbox, index) => {
+                    const itemText = checkbox.closest('.checklist-item').querySelector('.item-text').textContent;
+                    items.push(itemText);
+                    console.log(`Item ${index + 1}:`, itemText);
+                });
+                
+                const data = {
+                    title: title,
+                    checklist: items,
+                    checkbox_states: window.checkboxStates || {}
+                };
+                
+                console.log('Sending data:', data);
+                
+                fetch('/save_checklist', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Response data:', data);
+                    if (data.success) {
+                        showPopup('Success!', 'Checklist saved successfully! It has been added to your history.', 'success');
+                        setTimeout(() => {
+                            smoothPageTransition('/history');
+                        }, 1500);
+                    } else {
+                        showPopup('Error', 'Error saving checklist: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showPopup('Error', 'Error saving checklist. Please try again.', 'error');
+                });
+            };
+        }
+        
+
+        
+        // Update browser history
+        window.history.pushState({}, '', '{{ url_for("main.dashboard") }}');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        hideLoader();
+        alert('An error occurred while generating the checklist. Please try again.');
+        
+        // Reset the button
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="sparkles" class="icon"></i> Generate';
+    });
+    
+    // Set a timeout to hide the loader if the request takes too long
+    setTimeout(() => {
+        hideLoader();
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="sparkles" class="icon"></i> Generate';
+    }, 60000); // 60 seconds timeout
+});
+
+// Hide loader if user navigates away or page is refreshed
+window.addEventListener('beforeunload', function() {
+    hideLoader();
+});
+
+// Hide loader if there's an error (fallback)
+window.addEventListener('error', function() {
+    hideLoader();
+    const submitBtn = document.getElementById('generate-btn');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="sparkles" class="icon"></i> Generate';
+        lucide.createIcons();
+    }
+});
+
+
+</script>
+
+{% endblock %}

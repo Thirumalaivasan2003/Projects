@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>One Minute Checklist</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="alternate icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='globals.css') }}">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lottie Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
+<script>
+  // Global loading screen functions
+  function showLoader() {
+    const loadingScreen = document.getElementById("loading-screen");
+    if (loadingScreen) {
+      loadingScreen.style.display = "flex";
+      // Start Lottie animation if available
+      const lottieContainer = loadingScreen.querySelector('#lottie-container');
+      if (lottieContainer && window.lottie) {
+        lottieContainer.innerHTML = '';
+        try {
+          const animation = lottie.loadAnimation({
+            container: lottieContainer,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: "{{ url_for('static', filename='animations/loading.json') }}"
+          });
+          
+          animation.addEventListener('error', function(error) {
+            console.error('Lottie animation error:', error);
+            // Fallback to CSS spinner
+            lottieContainer.innerHTML = '<div class="fallback-spinner"></div>';
+          });
+        } catch (error) {
+          console.error('Error loading Lottie animation:', error);
+          // Fallback to CSS spinner
+          lottieContainer.innerHTML = '<div class="fallback-spinner"></div>';
+        }
+      } else {
+        // Fallback to CSS spinner if Lottie is not available
+        if (lottieContainer) {
+          lottieContainer.innerHTML = '<div class="fallback-spinner"></div>';
+        }
+      }
+    }
+  }
+
+  function hideLoader() {
+    const loadingScreen = document.getElementById("loading-screen");
+    if (loadingScreen) {
+      loadingScreen.style.display = "none";
+    }
+  }
+
+  // Popup notification functions
+  function showPopup(title, message, type = 'success') {
+    const popupOverlay = document.getElementById('popup-overlay');
+    const popupTitle = document.getElementById('popup-title');
+    const popupMessage = document.getElementById('popup-message');
+    const popupIcon = document.getElementById('popup-icon');
+    const popupIconSvg = document.getElementById('popup-icon-svg');
+    
+    if (popupOverlay && popupTitle && popupMessage && popupIcon && popupIconSvg) {
+      // Set content
+      popupTitle.textContent = title;
+      popupMessage.textContent = message;
+      
+      // Set icon and style based on type
+      if (type === 'success') {
+        popupIcon.className = 'popup-icon success';
+        popupIconSvg.setAttribute('data-lucide', 'check');
+      } else if (type === 'error') {
+        popupIcon.className = 'popup-icon error';
+        popupIconSvg.setAttribute('data-lucide', 'x');
+      }
+      
+      // Show popup
+      popupOverlay.classList.add('show');
+      
+      // Reinitialize Lucide icons
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+      
+      // Auto-hide after 3 seconds for success messages
+      if (type === 'success') {
+        setTimeout(() => {
+          hidePopup();
+        }, 3000);
+      }
+    }
+  }
+
+  function hidePopup() {
+    const popupOverlay = document.getElementById('popup-overlay');
+    if (popupOverlay) {
+      popupOverlay.classList.remove('show');
+    }
+  }
+
+  // Make popup functions globally available
+  window.showPopup = showPopup;
+  window.hidePopup = hidePopup;
+
+  // Enhanced page transition function with Lottie animation - NO PAGE RELOAD
+  function smoothPageTransition(url) {
+    const overlay = document.getElementById('page-transition-overlay');
+    const lottieContainer = document.getElementById('page-transition-lottie');
+    
+    // Clear any existing animation
+    if (lottieContainer) {
+      lottieContainer.innerHTML = '';
+    }
+    
+    // Show overlay immediately
+    overlay.style.opacity = '1';
+    overlay.style.visibility = 'visible';
+    
+    // Load and play Lottie animation
+    if (window.lottie && lottieContainer) {
+      console.log('Loading Lottie animation...');
+      
+      const animation = lottie.loadAnimation({
+        container: lottieContainer,
+        renderer: 'svg',
+        loop: true,
+        autoplay: true,
+        path: "{{ url_for('static', filename='animations/loading.json') }}"
+      });
+      
+      // Add event listeners for debugging
+      animation.addEventListener('data_ready', function() {
+        console.log('Lottie animation loaded successfully');
+      });
+      
+      animation.addEventListener('error', function(error) {
+        console.error('Lottie animation error:', error);
+      });
+      
+              // Use AJAX to load the new page content without reload
+        setTimeout(() => {
+          console.log('Loading page content via AJAX:', url);
+          
+          fetch(url, {
+            method: 'GET',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          })
+          .then(response => response.text())
+          .then(html => {
+            // Parse the HTML and extract the main content
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Extract the main content from the block content
+            const blockContent = doc.querySelector('[data-block-content]') || doc.querySelector('.dashboard-page, .history-page, .checklist-page');
+            
+            if (blockContent) {
+              // Replace only the main content area
+              const mainContent = document.querySelector('.dashboard-page, .history-page, .checklist-page') || document.body;
+              mainContent.outerHTML = blockContent.outerHTML;
+            } else {
+              // Fallback: replace entire body content
+              const newContent = doc.body.innerHTML;
+              document.body.innerHTML = newContent;
+            }
+            
+            // Update the URL without reload
+            window.history.pushState({}, '', url);
+            
+            // Reinitialize necessary scripts
+            if (typeof lucide !== 'undefined') {
+              lucide.createIcons();
+            }
+            
+            // Re-execute any scripts in the new content
+            const scriptTags = document.querySelectorAll('script');
+            scriptTags.forEach(script => {
+              if (script.textContent) {
+                try {
+                  const scriptFunction = new Function(script.textContent);
+                  scriptFunction();
+                } catch (e) {
+                  console.log('Script execution error:', e);
+                }
+              }
+            });
+            
+            // Ensure history page functions are available globally
+            if (typeof viewChecklist === 'undefined') {
+              window.viewChecklist = function(checklistId) {
+                smoothPageTransition(`/view_checklist/${checklistId}`);
+              };
+            }
+            
+            if (typeof downloadPDF === 'undefined') {
+              window.downloadPDF = function(checklistId) {
+                // For file downloads, we need to use fetch to get the blob and trigger download
+                const downloadUrl = `/download_checklist_pdf/${checklistId}`;
+                
+                fetch(downloadUrl)
+                  .then(response => {
+                    if (!response.ok) {
+                      throw new Error('Network response was not ok');
+                    }
+                    return response.blob();
+                  })
+                  .then(blob => {
+                    // Create a blob URL and trigger download
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `checklist_${checklistId}.pdf`;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                  })
+                  .catch(error => {
+                    console.error('Download failed:', error);
+                    alert('Failed to download PDF. Please try again.');
+                  });
+              };
+            }
+            
+                        if (typeof deleteChecklist === 'undefined') {
+              window.deleteChecklist = function(checklistId) {
+                if (confirm('Are you sure you want to delete this checklist? This action cannot be undone.')) {
+                  fetch(`/delete_checklist/${checklistId}`, {
+                    method: 'DELETE',
+                    headers: {
+                      'X-Requested-With': 'XMLHttpRequest'
+                    }
+                  })
+                  .then(response => response.json())
+                  .then(data => {
+                    if (data.success) {
+                      // Reload the history page content
+                      smoothPageTransition('{{ url_for("main.history") }}');
+                    } else {
+                      alert('Error deleting checklist: ' + data.error);
+                    }
+                  })
+                  .catch(error => {
+                    console.error('Delete request failed:', error);
+                    alert('Failed to delete checklist. Please try again.');
+                  });
+                }
+              };
+            }
+            
+            // Hide the overlay smoothly
+            setTimeout(() => {
+              overlay.style.opacity = '0';
+              setTimeout(() => {
+                overlay.style.visibility = 'hidden';
+              }, 500);
+            }, 300);
+          })
+          .catch(error => {
+            console.error('AJAX navigation failed:', error);
+            // Fallback to normal navigation if AJAX fails
+            window.location.href = url;
+          });
+        }, 800);
+    } else {
+      console.log('Lottie not available, using fallback');
+      // Fallback if Lottie is not available
+      setTimeout(() => {
+        window.location.href = url;
+      }, 500);
+    }
+  }
+</script>
+
+
+</head>
+<body class="container">
+  <!-- Global Loading Screen -->
+  <div id="loading-screen" class="loading-screen" style="display: none;">
+    <div class="loading-content">
+      <div id="lottie-container" style="width: 200px; height: 200px; margin: 0 auto;"></div>
+      <h3>Loading...</h3>
+      <p>Please wait while we process your request</p>
+    </div>
+  </div>
+
+  <!-- Popup Notification System -->
+  <div id="popup-overlay" class="popup-overlay">
+    <div class="popup-container">
+      <button class="popup-close" onclick="hidePopup()">&times;</button>
+      <div class="popup-icon" id="popup-icon">
+        <i data-lucide="check" id="popup-icon-svg"></i>
+      </div>
+      <h3 class="popup-title" id="popup-title">Success!</h3>
+      <p class="popup-message" id="popup-message">Operation completed successfully.</p>
+      <button class="popup-button" onclick="hidePopup()">OK</button>
+    </div>
+  </div>
+
+  <!-- Page Transition Overlay with Lottie Animation -->
+  <div id="page-transition-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.3s ease; display: flex; justify-content: center; align-items: center; flex-direction: column;">
+    <div id="page-transition-lottie" style="width: 200px; height: 200px;"></div>
+    <h3 style="color: white; margin-top: 20px; font-size: 18px;">Loading...</h3>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul class="collection">
+        {% for msg in messages %}
+          <li class="collection-item red-text">{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Navigation Bar - Only show if user is logged in -->
+  {% if current_user.is_authenticated %}
+  <nav class="navbar">
+    <div class="logo" onclick="window.location.href='{{ url_for('main.dashboard') }}'">One Minute Checklist</div>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('main.dashboard') }}">Home</a></li>
+      <li><a href="{{ url_for('main.history') }}">History</a></li>
+      <li class="profile-dropdown">
+        <div class="profile-icon" onclick="toggleProfileDropdown()">
+          <i data-lucide="user"></i>
+        </div>
+        <div class="profile-dropdown-content" id="profile-dropdown">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <i data-lucide="user"></i>
+            </div>
+            <div class="profile-info">
+              <span class="profile-name">{{ current_user.username }}</span>
+              <span class="profile-email">{{ current_user.email }}</span>
+            </div>
+          </div>
+          <div class="profile-divider"></div>
+          <a href="{{ url_for('main.profile') }}">
+            <i data-lucide="settings"></i> Account Settings
+          </a>
+
+          <a href="{{ url_for('main.logout') }}" class="logout-link">
+            <i data-lucide="log-out"></i> Logout
+          </a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+<script>
+  lucide.createIcons();
+  
+  // Debug Lottie library loading
+  window.addEventListener('load', function() {
+    console.log('Page loaded');
+    console.log('Lottie library available:', !!window.lottie);
+    console.log('Animation container:', document.getElementById('page-transition-lottie'));
+    console.log('Loading screen:', document.getElementById('loading-screen'));
+    
+    const overlay = document.getElementById('page-transition-overlay');
+    if (overlay) {
+      // Check if this is a navigation from another page
+      const pendingNavigation = sessionStorage.getItem('pendingNavigation');
+      if (pendingNavigation) {
+        // Clear the pending navigation flag
+        sessionStorage.removeItem('pendingNavigation');
+        // Keep overlay visible for a longer time to prevent any flash
+        setTimeout(() => {
+          overlay.style.opacity = '0';
+          setTimeout(() => {
+            overlay.style.visibility = 'hidden';
+          }, 800); // Longer fade duration
+        }, 1200); // Much longer delay to ensure page is fully ready
+      } else {
+        // Normal page load, hide overlay quickly
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.visibility = 'hidden';
+        }, 300);
+      }
+    }
+  });
+  
+  // Additional check for DOM content loaded to ensure smooth transition
+  document.addEventListener('DOMContentLoaded', function() {
+    const overlay = document.getElementById('page-transition-overlay');
+    if (overlay && overlay.style.visibility === 'visible') {
+      // If overlay is still visible, keep it for a bit longer
+      setTimeout(() => {
+        if (overlay.style.visibility === 'visible') {
+          overlay.style.opacity = '0';
+          setTimeout(() => {
+            overlay.style.visibility = 'hidden';
+          }, 600);
+        }
+      }, 800);
+    }
+  });
+  
+  // Handle browser back/forward buttons
+  window.addEventListener('popstate', function() {
+    // Reload the page when using browser navigation
+    window.location.reload();
+  });
+  
+  // Profile Dropdown Functionality
+  function toggleProfileDropdown() {
+    const dropdown = document.getElementById('profile-dropdown');
+    if (dropdown) {
+      dropdown.classList.toggle('show');
+    }
+  }
+
+
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profile-dropdown');
+    const profileIcon = document.querySelector('.profile-icon');
+    
+    // Close profile dropdown
+    if (profileDropdown && !profileIcon.contains(event.target) && !profileDropdown.contains(event.target)) {
+      profileDropdown.classList.remove('show');
+    }
+  });
+
+  // Close dropdown when pressing Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      const profileDropdown = document.getElementById('profile-dropdown');
+      
+      if (profileDropdown) {
+        profileDropdown.classList.remove('show');
+      }
+    }
+  });
+
+  // Preload critical resources to prevent flash
+  function preloadResources() {
+    const criticalResources = [
+      "{{ url_for('static', filename='dashboard.css') }}",
+      "{{ url_for('static', filename='globals.css') }}",
+      "{{ url_for('static', filename='animations/loading.json') }}"
+    ];
+    
+    criticalResources.forEach(resource => {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.href = resource;
+      if (resource.endsWith('.css')) {
+        link.as = 'style';
+      } else if (resource.endsWith('.json')) {
+        link.as = 'fetch';
+      }
+      document.head.appendChild(link);
+    });
+  }
+  
+  // Call preloader on page load
+  preloadResources();
+</script>
+
+</body>
+</html>

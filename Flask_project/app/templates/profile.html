@@ -1,0 +1,482 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="profile-page">
+  <div class="profile-container">
+    <div class="profile-header-section">
+      <div class="profile-avatar-large">
+        <i data-lucide="user"></i>
+      </div>
+      <h1>Account Profile</h1>
+      <p>Manage your account settings and preferences</p>
+    </div>
+
+    <div class="profile-sections">
+      <!-- Personal Information Section -->
+      <div class="profile-section">
+        <h2><i data-lucide="user"></i> Personal Information</h2>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <label>Username</label>
+            <div class="editable-field">
+                             <span id="username-display">{{ current_user.username if current_user.username else 'Not set' }}</span>
+              <button class="edit-btn" onclick="editUsername()">
+                <i data-lucide="edit-3"></i>
+              </button>
+            </div>
+            <div class="edit-form" id="username-edit-form" style="display: none;">
+                             <input type="text" id="username-input" value="{{ current_user.username if current_user.username else '' }}" placeholder="Enter username">
+              <div class="edit-actions">
+                <button class="save-btn" onclick="saveUsername()">Save</button>
+                <button class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <span>{{ current_user.email }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Statistics Section -->
+      <div class="profile-section">
+        <h2><i data-lucide="bar-chart-3"></i> Account Statistics</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i data-lucide="check-square"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-number">{{ current_user.checklists|length if current_user.checklists else 0 }}</span>
+              <span class="stat-label">Total Checklists</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i data-lucide="calendar"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-number">{{ current_user.checklists|length if current_user.checklists else 0 }}</span>
+              <span class="stat-label">This Month</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Actions Section -->
+      <div class="profile-section">
+        <h2><i data-lucide="settings"></i> Account Actions</h2>
+        <div class="action-buttons">
+                     <button class="action-btn primary" onclick="window.location.href='{{ url_for('main.history') }}'">
+            <i data-lucide="history"></i>
+            View My Checklists
+          </button>
+          
+          <button class="action-btn danger" onclick="confirmLogout()">
+            <i data-lucide="log-out"></i>
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.profile-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at center, #1f1f42 0%, #000000 100%);
+  padding: 100px 20px 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.profile-container {
+  max-width: 800px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.profile-header-section {
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, rgba(74, 0, 224, 0.1), rgba(142, 45, 226, 0.1));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-avatar-large {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #4a00e0, #8e2de2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  color: white;
+}
+
+.profile-avatar-large i {
+  width: 50px;
+  height: 50px;
+}
+
+.profile-header-section h1 {
+  color: white;
+  font-size: 2rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.profile-header-section p {
+  color: #c9d1d9;
+  font-size: 1rem;
+}
+
+.profile-sections {
+  padding: 40px;
+}
+
+.profile-section {
+  margin-bottom: 40px;
+}
+
+.profile-section h2 {
+  color: white;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-section h2 i {
+  width: 24px;
+  height: 24px;
+  color: #4a00e0;
+}
+
+.profile-info-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.info-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.info-item label {
+  display: block;
+  color: #c9d1d9;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.info-item span {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+/* Editable field styles */
+.editable-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.edit-btn {
+  background: none;
+  border: none;
+  color: #4a00e0;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+.edit-btn:hover {
+  background: rgba(74, 0, 224, 0.1);
+}
+
+.edit-btn i {
+  width: 16px;
+  height: 16px;
+}
+
+.edit-form {
+  margin-top: 10px;
+}
+
+.edit-form input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.edit-form input:focus {
+  outline: none;
+  border-color: #4a00e0;
+  box-shadow: 0 0 0 2px rgba(74, 0, 224, 0.2);
+}
+
+.edit-form input::placeholder {
+  color: #c9d1d9;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.save-btn, .cancel-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #4a00e0, #8e2de2);
+  color: white;
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(74, 0, 224, 0.3);
+}
+
+.cancel-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #c9d1d9;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #4a00e0, #8e2de2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.stat-icon i {
+  width: 24px;
+  height: 24px;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.stat-label {
+  color: #c9d1d9;
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  color: white;
+}
+
+.action-btn i {
+  width: 20px;
+  height: 20px;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #4a00e0, #8e2de2);
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(74, 0, 224, 0.3);
+}
+
+.action-btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.action-btn.danger {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+}
+
+.action-btn.danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+}
+
+@media (max-width: 768px) {
+  .profile-sections {
+    padding: 20px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+function showComingSoon() {
+  showPopup('Coming Soon!', 'This feature will be available in a future update.', 'info');
+}
+
+function editUsername() {
+  const display = document.getElementById('username-display');
+  const form = document.getElementById('username-edit-form');
+  const input = document.getElementById('username-input');
+  
+  display.style.display = 'none';
+  form.style.display = 'block';
+  input.focus();
+  input.select();
+}
+
+function saveUsername() {
+  const newUsername = document.getElementById('username-input').value.trim();
+  
+  if (!newUsername) {
+    showPopup('Error', 'Username cannot be empty.', 'error');
+    return;
+  }
+  
+  // Send AJAX request to update username
+  fetch('/update_username', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({ username: newUsername })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('username-display').textContent = newUsername;
+      cancelEdit();
+      showPopup('Success', 'Username updated successfully!', 'success');
+    } else {
+      showPopup('Error', data.error || 'Failed to update username.', 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    showPopup('Error', 'Failed to update username. Please try again.', 'error');
+  });
+}
+
+function cancelEdit() {
+  const display = document.getElementById('username-display');
+  const form = document.getElementById('username-edit-form');
+  const input = document.getElementById('username-input');
+  
+  display.style.display = 'block';
+  form.style.display = 'none';
+  input.value = display.textContent;
+}
+
+function confirmLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = '{{ url_for("main.logout") }}';
+  }
+}
+
+// Initialize Lucide icons
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+});
+
+// Also initialize icons when page loads (for direct visits)
+window.addEventListener('load', function() {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+});
+
+// Initialize icons immediately if lucide is already available
+if (typeof lucide !== 'undefined') {
+  lucide.createIcons();
+}
+</script>
+
+{% endblock %}
